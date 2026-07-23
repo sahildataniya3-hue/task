@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f4a3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Non-Negotiable">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>The Non-Negotiable Day</title>
+<style>
+  :root {
+    --green: #2f4a3c;
+    --terracotta: #b06a37;
+    --cream: #faf6ee;
+    --card: #ffffff;
+    --border: #e4dcc9;
+    --muted: #6b6455;
+    --dark: #2b2a26;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    padding: 14px 14px 40px;
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 3px solid var(--green);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .kicker {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    font-weight: 700;
+  }
+  h1 { font-size: 20px; color: var(--green); margin-top: 2px; }
+  .date-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .date-nav button {
+    background: var(--green);
+    color: var(--cream);
+    border: none;
+    border-radius: 5px;
+    padding: 8px 11px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .date-nav button:active { opacity: 0.8; }
+  .date-label { font-size: 12px; font-weight: 700; color: var(--green); min-width: 90px; text-align: center; }
+
+  .progress-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .ring {
+    width: 58px; height: 58px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; color: var(--green);
+    background: conic-gradient(var(--terracotta) calc(var(--pct) * 1%), var(--border) 0);
+    flex-shrink: 0;
+  }
+  .ring-inner {
+    width: 46px; height: 46px; border-radius: 50%; background: var(--card);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .progress-text { font-size: 12.5px; color: var(--muted); }
+  .progress-text b { color: var(--green); font-size: 14px; }
+  .streak-badge {
+    margin-left: auto;
+    background: #f4efe2;
+    border-left: 3px solid var(--terracotta);
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 4px;
+    color: var(--dark);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .card h2 {
+    font-size: 11.5px;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1.5px solid var(--border);
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+  }
+
+  .task-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 2px;
+    border-bottom: 1px solid #f0ebdc;
+    cursor: pointer;
+    user-select: none;
+  }
+  .task-row:last-child { border-bottom: none; }
+  .task-row.locked .task-title:before { content: "🔒 "; }
+  .checkbox {
+    width: 22px; height: 22px;
+    border: 2px solid var(--terracotta);
+    border-radius: 5px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .checkbox.checked { background: var(--terracotta); }
+  .checkbox svg { display: none; width: 13px; height: 13px; }
+  .checkbox.checked svg { display: block; }
+  .task-time { font-size: 11px; color: var(--terracotta); font-weight: 700; width: 84px; flex-shrink: 0; }
+  .task-title { font-size: 13.5px; font-weight: 600; color: var(--dark); }
+  .task-row.done .task-title { text-decoration: line-through; color: #9a9280; }
+  .task-row.done .task-time { color: #b3a892; }
+
+  .history-bars {
+    display: flex; align-items: flex-end; gap: 5px; height: 90px; padding-top: 6px;
+  }
+  .hbar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .hbar { width: 100%; max-width: 26px; background: var(--border); border-radius: 3px 3px 0 0; position: relative; height: 60px; }
+  .hbar-fill { width: 100%; background: var(--terracotta); border-radius: 3px 3px 0 0; position: absolute; bottom: 0; }
+  .hbar-label { font-size: 9px; color: var(--muted); }
+  .hbar-pct { font-size: 9px; color: var(--green); font-weight: 700; }
+
+  .reset-link {
+    text-align: center; font-size: 11px; color: var(--muted); margin-top: 10px; cursor: pointer; text-decoration: underline;
+  }
+  .install-banner {
+    background: #f4efe2;
+    border-left: 3px solid var(--terracotta);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--dark);
+    margin-bottom: 14px;
+    display: none;
+  }
+  .footer { text-align: center; font-size: 10px; color: #9a9280; margin-top: 14px; letter-spacing: 0.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="kicker">Daily Blueprint · Tracker</div>
+      <h1>The Non-Negotiable Day</h1>
+    </div>
+    <div class="date-nav">
+      <button id="prevBtn">‹</button>
+      <div class="date-label" id="dateLabel">—</div>
+      <button id="nextBtn">›</button>
+    </div>
+  </div>
+
+  <div class="install-banner" id="installBanner">📲 Add this to your home screen: tap Share → "Add to Home Screen" (iPhone) or menu → "Install app" (Android).</div>
+
+  <div class="progress-card">
+    <div class="ring" id="ring" style="--pct:0">
+      <div class="ring-inner"><span id="pctText">0%</span></div>
+    </div>
+    <div class="progress-text">Completed <b id="doneCount">0</b> of <b id="totalCount">0</b> tasks</div>
+    <div class="streak-badge" id="streakBadge">🔥 0-day streak</div>
+  </div>
+
+  <div class="card">
+    <h2>Today's Tasks — tap to check off</h2>
+    <div id="taskList"></div>
+  </div>
+
+  <div class="card">
+    <h2>Last 7 Days — Daily Improvement</h2>
+    <div id="historyBars" class="history-bars"></div>
+  </div>
+
+  <div class="reset-link" id="todayLink">Jump to Today</div>
+  <div class="reset-link" id="resetLink">Reset this day's checklist</div>
+  <div class="footer">Daily Blueprint · Less Money, More Travel · One Year to Departure</div>
+</div>
+
+<script>
+const TASKS = [
+  { id: "t1",  time: "5:30 AM",        title: "Wake up", locked: true },
+  { id: "t2",  time: "5:30–5:45",      title: "Shower", locked: false },
+  { id: "t3",  time: "5:45–6:15",      title: "Home pooja", locked: true },
+  { id: "t4",  time: "6:15–6:45",      title: "Get ready for office", locked: false },
+  { id: "t5",  time: "6:45–7:00",      title: "Leave for office", locked: false },
+  { id: "t6",  time: "7:00–7:45",      title: "Hanuman Mandir — Chalisa + prayer", locked: true },
+  { id: "t7",  time: "7:45–8:00",      title: "Travel to office", locked: false },
+  { id: "t8",  time: "8:00–8:10",      title: "Office pooja", locked: true },
+  { id: "t9",  time: "8:10–8:40",      title: "Motivation video + diary", locked: true },
+  { id: "t10", time: "8:40–8:50",      title: "Speak out loud — English practice", locked: true },
+  { id: "t11", time: "8:50–10:30",     title: "Chanting — minimum 1000 rounds", locked: true },
+  { id: "t12", time: "10:30–11:00",    title: "Short break / chai", locked: false },
+  { id: "t13", time: "11:00–1:00",     title: "Skill development block 1", locked: true },
+  { id: "t14", time: "1:00–2:00",      title: "Lunch", locked: false },
+  { id: "t15", time: "2:00–4:00",      title: "Office work", locked: false },
+  { id: "t16", time: "4:00–6:00",      title: "Skill development block 2", locked: true },
+  { id: "t17", time: "6:00–7:15",      title: "Office work — wrap up, leave 7:15", locked: false },
+  { id: "t18", time: "7:15–7:45",      title: "Commute home", locked: false },
+  { id: "t19", time: "7:45–8:15",      title: "Shower + evening pooja", locked: true },
+  { id: "t20", time: "8:15–8:30",      title: "Buffer / help at home", locked: false },
+  { id: "t21", time: "8:30–9:00",      title: "Dinner", locked: false },
+  { id: "t22", time: "9:00–9:30",      title: "Wind down — no screens", locked: false },
+  { id: "t23", time: "9:30 PM",        title: "Sleep — lights out", locked: true },
+];
+
+const STORAGE_PREFIX = 'nnday:';
+
+function fmtDate(d) {
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function displayDate(d) {
+  const today = fmtDate(new Date());
+  const key = fmtDate(d);
+  if (key === today) return "Today";
+  return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+let currentDate = new Date();
+let checkedSet = new Set();
+
+function loadDay(dateKey) {
+  try {
+    const raw = localStorage.getItem(STORAGE_PREFIX + dateKey);
+    if (raw) return new Set(JSON.parse(raw));
+  } catch (e) { /* ignore */ }
+  return new Set();
+}
+function saveDay(dateKey, set) {
+  try {
+    localStorage.setItem(STORAGE_PREFIX + dateKey, JSON.stringify(Array.from(set)));
+  } catch (e) { console.error('Save failed', e); }
+}
+
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+  TASKS.forEach(task => {
+    const row = document.createElement('div');
+    row.className = 'task-row' + (task.locked ? ' locked' : '') + (checkedSet.has(task.id) ? ' done' : '');
+    row.innerHTML = `
+      <div class="checkbox ${checkedSet.has(task.id) ? 'checked' : ''}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="4,13 9,18 20,6"/></svg>
+      </div>
+      <div class="task-time">${task.time}</div>
+      <div class="task-title">${task.title}</div>
+    `;
+    row.addEventListener('click', () => toggleTask(task.id));
+    list.appendChild(row);
+  });
+  updateProgress();
+}
+
+function toggleTask(id) {
+  if (checkedSet.has(id)) checkedSet.delete(id); else checkedSet.add(id);
+  renderTasks();
+  saveDay(fmtDate(currentDate), checkedSet);
+  renderHistory();
+}
+
+function updateProgress() {
+  const total = TASKS.length;
+  const done = checkedSet.size;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  document.getElementById('ring').style.setProperty('--pct', pct);
+  document.getElementById('pctText').textContent = pct + '%';
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('totalCount').textContent = total;
+}
+
+function computeStreak() {
+  let streak = 0;
+  let d = new Date();
+  for (let i = 0; i < 365; i++) {
+    const key = fmtDate(d);
+    const set = loadDay(key);
+    const pct = TASKS.length ? set.size / TASKS.length : 0;
+    if (pct >= 0.8) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else break;
+  }
+  document.getElementById('streakBadge').textContent = `🔥 ${streak}-day streak`;
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyBars');
+  container.innerHTML = '';
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    days.push(d);
+  }
+  days.forEach(d => {
+    const key = fmtDate(d);
+    const set = loadDay(key);
+    const pct = TASKS.length ? Math.round((set.size / TASKS.length) * 100) : 0;
+    const wrap = document.createElement('div');
+    wrap.className = 'hbar-wrap';
+    wrap.innerHTML = `
+      <div class="hbar-pct">${pct}%</div>
+      <div class="hbar"><div class="hbar-fill" style="height:${pct}%;"></div></div>
+      <div class="hbar-label">${d.toLocaleDateString('en-IN',{weekday:'short'})}</div>
+    `;
+    container.appendChild(wrap);
+  });
+  computeStreak();
+}
+
+function goToDate(d) {
+  currentDate = d;
+  document.getElementById('dateLabel').textContent = displayDate(currentDate);
+  checkedSet = loadDay(fmtDate(currentDate));
+  renderTasks();
+}
+
+document.getElementById('prevBtn').addEventListener('click', () => {
+  const d = new Date(currentDate); d.setDate(d.getDate() - 1); goToDate(d);
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+  const d = new Date(currentDate); d.setDate(d.getDate() + 1); goToDate(d);
+});
+document.getElementById('todayLink').addEventListener('click', () => goToDate(new Date()));
+document.getElementById('resetLink').addEventListener('click', () => {
+  checkedSet = new Set();
+  renderTasks();
+  saveDay(fmtDate(currentDate), checkedSet);
+  renderHistory();
+});
+
+// Show install hint if not already running standalone
+if (!(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone)) {
+  document.getElementById('installBanner').style.display = 'block';
+}
+
+// Register service worker for offline use
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  });
+}
+
+goToDate(new Date());
+renderHistory();
+</script>
+</body>
+</html>
